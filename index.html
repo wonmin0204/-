@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>반모아 - 우리 반의 모든 정보를 한곳에</title>
+  <style>
+    :root {
+      --주색상: #2563eb;
+      --주색상-밝음: #3b82f6;
+      --주색상-연함: #eff6ff;
+      --배경색: #f8fafc;
+      --카드배경: #ffffff;
+      --글자색: #1e293b;
+      --보조글자색: #64748b;
+      --테두리: #e2e8f0;
+      --포인트-빨강: #ef4444;
+      --포인트-노랑: #f59e0b;
+      --포인트-초록: #10b981;
+      --그림자: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    [data-theme="dark"] {
+      --주색상: #3b82f6;
+      --주색상-밝음: #60a5fa;
+      --주색상-연함: #1e3a8a;
+      --배경색: #0f172a;
+      --카드배경: #1e293b;
+      --글자색: #f8fafc;
+      --보조글자색: #94a3b8;
+      --테두리: #334155;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', -apple-system, sans-serif; }
+    body { background-color: var(--배경색); color: var(--글자색); display: flex; height: 100vh; overflow: hidden; }
+
+    .측면메뉴 { width: 260px; background-color: var(--카드배경); border-right: 1px solid var(--테두리); display: flex; flex-direction: column; justify-content: space-between; padding: 20px 12px; flex-shrink: 0; }
+    .로고-영역 { padding: 10px 12px 20px; border-bottom: 1px solid var(--테두리); }
+    .로고-제목 { font-size: 24px; font-weight: 800; color: var(--주색상); }
+    .슬로건 { font-size: 12px; color: var(--보조글자색); margin-top: 4px; }
+    .메뉴-목록 { list-style: none; margin-top: 15px; overflow-y: auto; flex: 1; }
+    .메뉴-항목 { padding: 12px 16px; margin-bottom: 4px; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: 600; color: var(--보조글자색); display: flex; align-items: center; gap: 12px; }
+    .메뉴-항목:hover, .메뉴-항목.활성화 { background-color: var(--주색상-연함); color: var(--주색상); }
+    .하단-설정 { border-top: 1px solid var(--테두리); padding-top: 15px; }
+
+    .본문-영역 { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .상단-헤더 { height: 64px; background-color: var(--카드배경); border-bottom: 1px solid var(--테두리); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; }
+    .현재-화면-제목 { font-size: 20px; font-weight: 700; }
+    .헤더-우측-도구 { display: flex; align-items: center; gap: 12px; }
+
+    .버튼 { padding: 8px 16px; border-radius: 6px; border: none; background-color: var(--주색상); color: white; font-weight: 600; font-size: 14px; cursor: pointer; }
+    .버튼:hover { background-color: var(--주색상-밝음); }
+    .버튼-테두리 { background-color: transparent; border: 1px solid var(--테두리); color: var(--글자색); }
+    .버튼-소형 { padding: 4px 8px; font-size: 12px; }
+    .버튼-위험 { background-color: var(--포인트-빨강); }
+
+    .콘텐츠-본문 { flex: 1; padding: 24px; overflow-y: auto; }
+    .화면 { display: none; }
+    .화면.활성화 { display: block; }
+
+    .그리드-레이아웃 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .카드 { background-color: var(--카드배경); border: 1px solid var(--테두리); border-radius: 12px; padding: 20px; box-shadow: var(--그림자); margin-bottom: 20px; }
+    .카드-제목 { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--주색상-연함); padding-bottom: 8px; }
+
+    .목록-항목 { padding: 10px 0; border-bottom: 1px solid var(--테두리); display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+    .목록-항목:last-child { border-bottom: none; }
+    .뱃지 { padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: 700; }
+    .뱃지-빨강 { background-color: #fee2e2; color: var(--포인트-빨강); }
+    .뱃지-파랑 { background-color: var(--주색상-연함); color: var(--주색상); }
+
+    .시간표-테이블 { width: 100%; border-collapse: collapse; text-align: center; margin-top: 10px; }
+    .시간표-테이블 th, .시간표-테이블 td { border: 1px solid var(--테두리); padding: 8px; font-size: 14px; }
+    .시간표-테이블 th { background-color: var(--주색상-연함); color: var(--주색상); }
+    .시간표-테이블 input { width: 100%; border: none; background: transparent; text-align: center; color: var(--글자색); font-size: 13px; }
+
+    .대화방-컨테이너 { display: flex; flex-direction: column; height: 500px; background-color: var(--카드배경); border: 1px solid var(--테두리); border-radius: 12px; }
+    .대화-내역 { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .말풍선 { max-width: 70%; padding: 10px 14px; border-radius: 12px; font-size: 14px; }
+    .말풍선-상대 { background-color: var(--배경색); align-self: flex-start; }
+    .말풍선-나 { background-color: var(--주색상); color: white; align-self: flex-end; }
+    .대화-입력창 { display: flex; padding: 12px; border-top: 1px solid var(--테두리); gap: 8px; }
+
+    .입력칸, .입력상자 { width: 100%; padding: 10px 14px; border: 1px solid var(--테두리); border-radius: 6px; background-color: var(--배경색); color: var(--글자색); outline: none; margin-top: 4px; }
+    .폼-그룹 { margin-bottom: 14px; }
+    .폼-라벨 { font-size: 14px; font-weight: 600; }
+
+    /* 모달 팝업 */
+    .모달 { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
+    .모달.활성화 { display: flex; }
+    .모달-창 { background: var(--카드배경); padding: 24px; border-radius: 12px; width: 90%; max-width: 500px; }
+
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      .측면메뉴 { width: 100%; height: auto; padding: 10px; }
+      .메뉴-목록 { display: flex; overflow-x: auto; }
+      .메뉴-항목 { white-space: nowrap; font-size: 13px; }
+      .하단-설정 { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 측면 메뉴 -->
+  <aside class="측면메뉴">
+    <div>
+      <div class="로고-영역">
+        <div class="로고-제목">🏫 반모아</div>
+        <div class="슬로건">우리 반의 모든 정보를 한곳에</div>
+      </div>
+      <ul class="메뉴-목록">
+        <li class="메뉴-항목 활성화" onclick="화면전환('첫화면', this)">🏠 첫 화면</li>
+        <li class="메뉴-항목" onclick="화면전환('시간표화면', this)">📅 시간표</li>
+        <li class="메뉴-항목" onclick="화면전환('과제화면', this)">📝 과제</li>
+        <li class="메뉴-항목" onclick="화면전환('수행평가화면', this)">🎯 수행평가</li>
+        <li class="메뉴-항목" onclick="화면전환('급식화면', this)">🍱 급식 정보</li>
+        <li class="메뉴-항목" onclick="화면전환('공지화면', this)">📢 학급 공지</li>
+        <li class="메뉴-항목" onclick="화면전환('대화방화면', this)">💬 학급 대화방</li>
+      </ul>
+    </div>
+    <div class="하단-설정">
+      <div class="메뉴-항목" id="내정보메뉴" onclick="화면전환('내정보화면', this)">👤 내 정보</div>
+    </div>
+  </aside>
+
+  <!-- 본문 영역 -->
+  <main class="본문-영역">
+    <header class="상단-헤더">
+      <h2 class="현재-화면-제목" id="화면제목">첫 화면</h2>
+      <div class="헤더-우측-도구">
+        <button class="버튼 버튼-테두리" onclick="다크모드토글()">🌙 야간 모드</button>
+        <span style="font-weight: 600; font-size: 14px;">1학년 5반</span>
+      </div>
+    </header>
+
+    <div class="콘텐츠-본문">
+
+      <!-- 1. 첫 화면 -->
+      <section id="첫화면" class="화면 활성화">
+        <div class="그리드-레이아웃">
+          <div class="카드">
+            <div class="카드-제목">
+              🍱 오늘의 급식
+              <button class="버튼 버튼-소형 버튼-테두리" onclick="화면전환('급식화면')">수정하기</button>
+            </div>
+            <div id="홈-급식목록">
+              <p style="color:var(--보조글자색); font-size:14px;">급식 메뉴를 입력해 주세요.</p>
+            </div>
+          </div>
+
+          <div class="카드">
+            <div class="카드-제목">
+              🧹 이번 주 청소 당번
+              <button class="버튼 버튼-소형 버튼-테두리" onclick="모달열기('모달-청소')">수정</button>
+            </div>
+            <div id="홈-청소목록">
+              <div class="목록-항목"><span>교실 바닥</span> <strong id="청소1">김민준, 박지민</strong></div>
+              <div class="목록-항목"><span>복도 및 계단</span> <strong id="청소2">이서연, 최현우</strong></div>
+              <div class="목록-항목"><span>분리수거</span> <strong id="청소3">정예은, 강도현</strong></div>
+            </div>
+          </div>
+
+          <div class="카드">
+            <div class="카드-제목">
+              🎂 이번 달 생일인 친구
+              <button class="버튼 버튼-소형 버튼-테두리" onclick="모달열기('모달-생일')">+ 추가</button>
+            </div>
+            <div id="홈-생일목록"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 시간표 화면 (직접 수정 가능) -->
+      <section id="시간표화면" class="화면">
+        <div class="카드">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <h3>📅 우리 반 시간표 (칸을 눌러 바로 수정하세요)</h3>
+          </div>
+          <table class="시간표-테이블">
+            <thead>
+              <tr>
+                <th>교시</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th>
+              </tr>
+            </thead>
+            <tbody id="시간표-표">
+              <!-- JS로 1~7교시 자동 생성 -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. 과제 화면 -->
+      <section id="과제화면" class="화면">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <h3>📝 제출할 과제</h3>
+          <button class="버튼" onclick="모달열기('모달-과제')">+ 새 과제 추가</button>
+        </div>
+        <div id="과제-목록" class="그리드-레이아웃"></div>
+      </section>
+
+      <!-- 4. 수행평가 화면 -->
+      <section id="수행평가화면" class="화면">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <h3>🎯 수행평가 일정</h3>
+          <button class="버튼" onclick="모달열기('모달-수행')">+ 수행평가 등록</button>
+        </div>
+        <div class="카드" id="수행-목록"></div>
+      </section>
+
+      <!-- 5. 급식 화면 (학생 직접 입력) -->
+      <section id="급식화면" class="화면">
+        <div class="카드">
+          <div class="카드-제목">🍱 오늘의 급식 메뉴 작성하기</div>
+          <p style="font-size: 13px; color: var(--보조글자색); margin-bottom: 12px;">식단표를 보고 오늘 나올 메뉴를 적어주세요. (줄바꿈으로 구분)</p>
+          <textarea class="입력상자" id="급식-입력창" rows="6" placeholder="예시)&#10;발아현미밥&#10;쇠고기미역국&#10;찹쌀탕수육&#10;오이생채&#10;포기김치"></textarea>
+          <button class="버튼" style="margin-top: 12px; width: 100%;" onclick="급식저장()">급식 메뉴 저장 및 올리기</button>
+        </div>
+      </section>
+
+      <!-- 6. 공지 화면 -->
+      <section id="공지화면" class="화면">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <h3>📢 학급 공지사항</h3>
+          <button class="버튼" onclick="모달열기('모달-공지')">+ 새 공지 올리기</button>
+        </div>
+        <div class="카드" id="공지-목록"></div>
+      </section>
+
+      <!-- 7. 학급 대화방 -->
+      <section id="대화방화면" class="화면">
+        <div class="대화방-컨테이너">
+          <div style="padding: 16px; border-bottom: 1px solid var(--테두리); font-weight: 700;">
+            💬 자유 학급 대화방
+          </div>
+          <div class="대화-내역" id="대화내역"></div>
+          <div class="대화-입력창">
+            <input type="text" class="입력칸" id="대화입력" placeholder="메시지를 입력하세요..." onkeypress="if(event.key==='Enter') 메시지전송()">
+            <button class="버튼" onclick="메시지전송()">전송</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. 내 정보 화면 -->
+      <section id="내정보화면" class="화면">
+        <div class="카드" style="max-width: 500px; margin: 0 auto;">
+          <div class="카드-제목">👤 내 정보</div>
+          <div style="text-align: center; padding: 20px 0;">
+            <h3 id="프로필이름">홍길동</h3>
+            <p id="프로필정보" style="color: var(--보조글자색); margin-top: 4px;">1학년 5반 15번</p>
+          </div>
+          <button class="버튼" style="width: 100%;" onclick="화면전환('프로필수정화면')">✏️ 내 정보 수정</button>
+        </div>
+      </section>
+
+      <!-- 프로필 수정 화면 -->
+      <section id="프로필수정화면" class="화면">
+        <div class="카드" style="max-width: 500px; margin: 0 auto;">
+          <div class="카드-제목">✏️ 내 정보 수정</div>
+          <form onsubmit="프로필저장(event)">
+            <div class="폼-그룹"><label class="폼-라벨">이름</label><input type="text" class="입력칸" id="수정이름" value="홍길동" required></div>
+            <div class="폼-그룹"><label class="폼-라벨">번호</label><input type="number" class="입력칸" id="수정번호" value="15" required></div>
+            <div style="display: flex; gap: 8px; margin-top: 16px;">
+              <button type="submit" class="버튼" style="flex:1;">저장</button>
+              <button type="button" class="버튼 버튼-테두리" style="flex:1;" onclick="화면전환('내정보화면')">취소</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- === 모달 팝업 모음 === -->
+  <!-- 과제 등록 모달 -->
+  <div class="모달" id="모달-과제">
+    <div class="모달-창">
+      <h3>📝 새 과제 등록</h3>
+      <div class="폼-그룹"><label class="폼-라벨">과목 및 제목</label><input type="text" class="입력칸" id="과제-제목" placeholder="예) [수학] 학습지 풀이"></div>
+      <div class="폼-그룹"><label class="폼-라벨">내용</label><input type="text" class="입력칸" id="과제-내용" placeholder="과제 세부 내용을 입력하세요"></div>
+      <div class="폼-그룹"><label class="폼-라벨">제출 마감일</label><input type="text" class="입력칸" id="과제-마감" placeholder="예) 8월 25일(화)까지"></div>
+      <div style="display:flex; gap:8px;">
+        <button class="버튼" style="flex:1;" onclick="과제추가()">등록하기</button>
+        <button class="버튼 버튼-테두리" style="flex:1;" onclick="모달닫기('모달-과제')">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 수행평가 등록 모달 -->
+  <div class="모달" id="모달-수행">
+    <div class="모달-창">
+      <h3>🎯 수행평가 등록</h3>
+      <div class="폼-그룹"><label class="폼-라벨">수행평가명</label><input type="text" class="입력칸" id="수행-제목" placeholder="예) [과학] 탐구 보고서 작성"></div>
+      <div class="폼-그룹"><label class="폼-라벨">준비물 및 안내</label><input type="text" class="입력칸" id="수행-내용" placeholder="준비물이나 주의사항 입력"></div>
+      <div class="폼-그룹"><label class="폼-라벨">평가 날짜</label><input type="text" class="입력칸" id="수행-날짜" placeholder="예) 8월 21일(금)"></div>
+      <div style="display:flex; gap:8px;">
+        <button class="버튼" style="flex:1;" onclick="수행추가()">등록하기</button>
+        <button class="버튼 버튼-테두리" style="flex:1;" onclick="모달닫기('모달-수행')">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 공지사항 등록 모달 -->
+  <div class="모달" id="모달-공지">
+    <div class="모달-창">
+      <h3>📢 새 학급 공지 작성</h3>
+      <div class="폼-그룹"><label class="폼-라벨">공지 제목</label><input type="text" class="입력칸" id="공지-제목" placeholder="제목을 입력하세요"></div>
+      <div class="폼-그룹"><label class="폼-라벨">공지 내용</label><textarea class="입력상자" id="공지-내용" rows="4" placeholder="공지 내용을 자세히 적어주세요"></textarea></div>
+      <div style="display:flex; gap:8px;">
+        <button class="버튼" style="flex:1;" onclick="공지추가()">공지 올리기</button>
+        <button class="버튼 버튼-테두리" style="flex:1;" onclick="모달닫기('모달-공지')">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 청소 당번 수정 모달 -->
+  <div class="모달" id="모달-청소">
+    <div class="모달-창">
+      <h3>🧹 청소 당번 수정</h3>
+      <div class="폼-그룹"><label class="폼-라벨">교실 바닥</label><input type="text" class="입력칸" id="입력-청소1" value="김민준, 박지민"></div>
+      <div class="폼-그룹"><label class="폼-라벨">복도 및 계단</label><input type="text" class="입력칸" id="입력-청소2" value="이서연, 최현우"></div>
+      <div class="폼-그룹"><label class="폼-라벨">분리수거</label><input type="text" class="입력칸" id="입력-청소3" value="정예은, 강도현"></div>
+      <div style="display:flex; gap:8px;">
+        <button class="버튼" style="flex:1;" onclick="청소저장()">저장하기</button>
+        <button class="버튼 버튼-테두리" style="flex:1;" onclick="모달닫기('모달-청소')">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 생일 추가 모달 -->
+  <div class="모달" id="모달-생일">
+    <div class="모달-창">
+      <h3>🎂 생일 친구 추가</h3>
+      <div class="폼-그룹"><label class="폼-라벨">날짜</label><input type="text" class="입력칸" id="생일-날짜" placeholder="예) 8월 19일"></div>
+      <div class="폼-그룹"><label class="폼-라벨">이름 및 번호</label><input type="text" class="입력칸" id="생일-이름" placeholder="예) 14번 박지민"></div>
+      <div style="display:flex; gap:8px;">
+        <button class="버튼" style="flex:1;" onclick="생일추가()">추가하기</button>
+        <button class="버튼 버튼-테두리" style="flex:1;" onclick="모달닫기('모달-생일')">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 화면 전환
+    function 화면전환(화면아이디, 메뉴요소) {
+      document.querySelectorAll('.화면').forEach(화면 => 화면.classList.remove('활성화'));
+      const 대상 = document.getElementById(화면아이디);
+      if(대상) 대상.classList.add('활성화');
+
+      if (메뉴요소) {
+        document.querySelectorAll('.메뉴-항목').forEach(메뉴 => 메뉴.classList.remove('활성화'));
+        메뉴요소.classList.add('활성화');
+        document.getElementById('화면제목').textContent = 메뉴요소.textContent.replace(/^[^\s]+\s/, '');
+      }
+    }
+
+    // 모달 제어
+    function 모달열기(id) { document.getElementById(id).classList.add('활성화'); }
+    function 모달닫기(id) { document.getElementById(id).classList.remove('활성화'); }
+
+    // 다크모드
+    function 다크모드토글() {
+      document.body.toggleAttribute('data-theme');
+    }
+
+    // 1. 시간표 생성 (직접 수정 가능)
+    const 시간표바디 = document.getElementById('시간표-표');
+    for (let i = 1; i <= 7; i++) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${i}교시</td>
+        <td><input type="text" placeholder="과목 입력"></td>
+        <td><input type="text" placeholder="과목 입력"></td>
+        <td><input type="text" placeholder="과목 입력"></td>
+        <td><input type="text" placeholder="과목 입력"></td>
+        <td><input type="text" placeholder="과목 입력"></td>`;
+      시간표바디.appendChild(tr);
+    }
+
+    // 2. 급식 입력 및 수정
+    function 급식저장() {
+      const 내용 = document.getElementById('급식-입력창').value.trim();
+      const 표시영역 = document.getElementById('홈-급식목록');
+      if (!내용) {
+        표시영역.innerHTML = '<p style="color:var(--보조글자색); font-size:14px;">등록된 급식 메뉴가 없습니다.</p>';
+      } else {
+        const 줄들 = 내용.split('\n');
+        표시영역.innerHTML = 줄들.map(m => `<div class="목록-항목">🍱 ${m}</div>`).join('');
+      }
+      alert('급식 정보가 올려졌습니다!');
+      화면전환('첫화면');
+    }
+
+    // 3. 과제 등록 및 삭제
+    function 과제추가() {
+      const 제목 = document.getElementById('과제-제목').value;
+      const 내용 = document.getElementById('과제-내용').value;
+      const 마감 = document.getElementById('과제-마감').value;
+      if (!제목) return alert('제목을 입력하세요');
+
+      const 영역 = document.getElementById('과제-목록');
+      const 카드 = document.createElement('div');
+      카드.className = '카드';
+      카드.innerHTML = `
+        <div class="카드-제목"><span>${제목}</span><button class="버튼 버튼-소형 버튼-위험" onclick="this.closest('.카드').remove()">삭제</button></div>
+        <p style="margin: 10px 0; font-size: 14px;">${내용}</p>
+        <div style="font-size: 12px; color: var(--보조글자색);">${마감}</div>
+      `;
+      영역.appendChild(카드);
+      모달닫기('모달-과제');
+      document.getElementById('과제-제목').value = '';
+    }
+
+    // 4. 수행평가 등록 및 삭제
+    function 수행추가() {
+      const 제목 = document.getElementById('수행-제목').value;
+      const 내용 = document.getElementById('수행-내용').value;
+      const 날짜 = document.getElementById('수행-날짜').value;
+      if (!제목) return alert('제목을 입력하세요');
+
+      const 영역 = document.getElementById('수행-목록');
+      const 항목 = document.createElement('div');
+      항목.className = '목록-항목';
+      항목.style.padding = '12px 0';
+      항목.innerHTML = `
+        <div>
+          <strong style="font-size: 15px;">${제목}</strong>
+          <p style="font-size: 13px; color: var(--보조글자색);">${내용}</p>
+          <p style="font-size: 12px; color: var(--주색상);">${날짜}</p>
+        </div>
+        <button class="버튼 버튼-소형 버튼-위험" onclick="this.closest('.목록-항목').remove()">삭제</button>
+      `;
+      영역.appendChild(항목);
+      모달닫기('모달-수행');
+      document.getElementById('수행-제목').value = '';
+    }
+
+    // 5. 공지 등록 및 삭제
+    function 공지추가() {
+      const 제목 = document.getElementById('공지-제목').value;
+      const 내용 = document.getElementById('공지-내용').value;
+      const 작성자 = document.getElementById('프로필이름').textContent;
+      if (!제목) return alert('제목을 입력하세요');
+
+      const 영역 = document.getElementById('공지-목록');
+      const 항목 = document.createElement('div');
+      항목.className = '목록-항목';
+      항목.style.padding = '12px 0';
+      항목.innerHTML = `
+        <div>
+          <strong style="font-size: 16px;">${제목}</strong>
+          <p style="font-size: 14px; margin-top: 4px;">${내용}</p>
+          <div style="font-size: 12px; color: var(--보조글자색); margin-top: 4px;">작성자: ${작성자}</div>
+        </div>
+        <button class="버튼 버튼-소형 버튼-위험" onclick="this.closest('.목록-항목').remove()">삭제</button>
+      `;
+      영역.prepend(항목);
+      모달닫기('모달-공지');
+      document.getElementById('공지-제목').value = '';
+    }
+
+    // 6. 청소 당번 수정
+    function 청소저장() {
+      document.getElementById('청소1').textContent = document.getElementById('입력-청소1').value;
+      document.getElementById('청소2').textContent = document.getElementById('입력-청소2').value;
+      document.getElementById('청소3').textContent = document.getElementById('입력-청소3').value;
+      모달닫기('모달-청소');
+    }
+
+    // 7. 생일 추가 및 삭제
+    function 생일추가() {
+      const 날짜 = document.getElementById('생일-날짜').value;
+      const 이름 = document.getElementById('생일-이름').value;
+      if (!이름) return alert('이름을 입력하세요');
+
+      const 영역 = document.getElementById('홈-생일목록');
+      const 항목 = document.createElement('div');
+      항목.className = '목록-항목';
+      항목.innerHTML = `
+        <span>${날짜}</span>
+        <strong>🎉 ${이름}</strong>
+        <button class="버튼 버튼-소형 버튼-위험" onclick="this.closest('.목록-항목').remove()">삭제</button>
+      `;
+      영역.appendChild(항목);
+      모달닫기('모달-생일');
+    }
+
+    // 8. 대화방 메시지
+    function 메시지전송() {
+      const 입력창 = document.getElementById('대화입력');
+      const 내용 = 입력창.value.trim();
+      if (!내용) return;
+
+      const 작성자 = document.getElementById('프로필이름').textContent;
+      const 대화내역 = document.getElementById('대화내역');
+      const 새말풍선 = document.createElement('div');
+      새말풍선.className = '말풍선 말풍선-나';
+      새말풍선.innerHTML = `<div style="font-size:11px; margin-bottom:2px;">${작성자}</div>${내용}`;
+
+      대화내역.appendChild(새말풍선);
+      입력창.value = '';
+      대화내역.scrollTop = 대화내역.scrollHeight;
+    }
+
+    // 9. 프로필 저장
+    function 프로필저장(e) {
+      e.preventDefault();
+      const 이름 = document.getElementById('수정이름').value;
+      const 번호 = document.getElementById('수정번호').value;
+      document.getElementById('프로필이름').textContent = 이름;
+      document.getElementById('프로필정보').textContent = `1학년 5반 ${번호}번`;
+      화면전환('내정보화면');
+    }
+  </script>
+</body>
+</html>
